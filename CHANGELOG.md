@@ -1,8 +1,17 @@
 # Changelog
 
+[Français](CHANGELOG.fr.md)
+
 All notable changes to `phil/accessibility-statement-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.4-alpha - 2026-12-08
+
+### Security
+
+- Requires `phil/accessibility-statement` 0.1.2-alpha, which checks the email of a feedback contact with
+  `phil/email-address`; earlier versions are no longer accepted.
 
 ## 0.1.3-alpha - 2026-12-02
 
