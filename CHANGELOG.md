@@ -6,6 +6,43 @@ All notable changes to `phil/accessibility-statement-bundle` will be documented 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.2.0-alpha - 2026-12-11
+
+### Security
+
+- Requires Symfony UX 3.9 (`symfony/ux-toolkit`, `symfony/ux-twig-component`), for its hardening of the requests the
+  components answer; earlier versions are no longer accepted.
+
+### Added
+
+- The wording `sgqri-008`, for the public bodies of Québec: the commitment the Québec standard on web accessibility
+  asks of them, and SGQRI 008 3.0, which requires WCAG 2.1 AA and some success criteria of WCAG 2.2.
+- The page shows when the version was last reviewed, from `reviewed_at`, apart from its publication; a date YAML reads
+  as a timestamp is read as the moment it is, as for `published_at`.
+- Each wording but `wcag` links to the standard it names (`hreflang` of its page); `wcag` names the statement's
+  standard, and links to it, when the statement has one. The templates get it as `framework`. The link follows the
+  locale of the request: the French page links to the French page of CAN/ASC-EN 301 549 (`hreflang="fr"`).
+- `phil:accessibility-statement:review <version> [--at=…]` and `Application\StatementReviewer`, with the `doctrine`
+  source: a version kept in the table receives the date of its review after its publication, now or at the moment the
+  review was done, kept in UTC. Only `reviewed_at` of its document is rewritten; a review before the publication,
+  before the review already recorded or still to come is refused, and so is a version the table does not keep
+  (`StatementNotStored::notKept()`) or a statement of the configuration (`ReviewRefused::readOnly()`), which is
+  reviewed by writing `reviewed_at` there. A store of the application's own takes reviews by implementing
+  `Domain\Contract\ReviewableStatements`.
+
+### Changed
+
+- The wordings `en-301-549` and `aca` name the standard by its edition and the target WCAG that edition requires, then
+  the target the statement claims, which may be stronger: EN 301 549 V3.2.1, the edition cited in the Official Journal
+  of the EU, unless the statement names V4.1.1; CAN/ASC-EN 301 549:2024, which requires WCAG 2.1 AA. A statement `aca`
+  aimed at WCAG 2.2 no longer says that the Canadian standard applies WCAG 2.2.
+- A statement that does not go with the wording — a target weaker than the standard of the wording requires, or a
+  standard the wording does not speak of — fails the container build when it comes from the configuration, and the
+  administration page refuses to publish it (`PublicationRefused::inconsistent()`). A configuration `aca` or
+  `en-301-549` aimed at WCAG 2.0, or at level A, now fails: aim it at WCAG 2.1 AA or more, or choose `wcag`.
+- The draft of the administration page leaves out the review of the version it copies: the next version is not
+  reviewed yet.
+
 ## 0.1.4-alpha - 2026-12-08
 
 ### Security

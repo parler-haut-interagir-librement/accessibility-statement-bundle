@@ -4,9 +4,9 @@
 phil_accessibility_statement:
     source: config              # or doctrine
     connection: default         # the DBAL connection of the doctrine source
-    clock: clock                # the PSR-20 clock that dates a regenerated version
+    clock: clock                # the PSR-20 clock that dates a regenerated version and a review
     default_locale: en          # the language a text falls back to
-    wording: wcag               # or en-301-549, aca
+    wording: wcag               # or en-301-549, aca, sgqri-008
     layout: '@PhilAccessibilityStatement/layout.html.twig'
     cache_max_age: 3600         # seconds; 0 makes caches ask each time
     feedback_route: ~           # such as phil_contact_form
@@ -29,7 +29,7 @@ phil_accessibility_statement:
 |---|---|
 | `source` | `config`: the statement below is the only version, read only. `doctrine`: the versions are kept in the table `phil_accessibility_statement` ([Doctrine](doctrine.md)), the statement below being a version while the table holds none of its number. |
 | `connection` | The DBAL connection of the table. |
-| `clock` | The service id of the clock that dates a regenerated version. |
+| `clock` | The service id of the clock that dates a regenerated version and a review. |
 | `default_locale` | The language whose text the page shows when a text has none in the request's language. |
 | `wording` | The wording of the page ([The page](page.md#wording)). |
 | `layout` | The Twig layout the page extends; it defines the `title` and `content` blocks. |
@@ -41,11 +41,15 @@ phil_accessibility_statement:
 | `statement` | The statement with the keys `StatementReader` of `phil/accessibility-statement` reads (its documentation, Plain data, lists them). With the `config` source and no statement, none is published yet: the page answers 404 and the footer does not link to it. |
 | `audit` | The latest audit the command reads ([Console](console.md)): a directory of reports, or an `AuditSource` service. |
 
-The statement is read when the container is built: a statement that cannot be published fails the build with the
-reason, as `phil_accessibility_statement.statement: A statement that lists no criterion not met claims full
-conformance.`
+The statement is read when the container is built: a statement that cannot be published, or that does not go with the
+standard of the wording ([The page](page.md#wording)), fails the build with the reason:
 
-YAML reads an unquoted date such as `2026-11-08` as a timestamp: the bundle writes `published_at`,
+```text
+phil_accessibility_statement.statement: A statement that lists no criterion not met claims full conformance.
+phil_accessibility_statement.statement: CAN/ASC-EN 301 549:2024 requires WCAG 2.1 AA or more; the statement claims WCAG 2.0 AA.
+```
+
+YAML reads an unquoted date such as `2026-11-08` as a timestamp: the bundle writes `published_at`, `reviewed_at`,
 `evaluation.evaluated_at` and the `fix_by` of each non-conformity back as the moment they are, at midnight UTC. Quote
 them to keep the date as it is written.
 
@@ -61,8 +65,10 @@ phil_accessibility_statement:
     statement:
         version: 3
         published_at: '2026-11-08'
+        reviewed_at: '2026-11-20'
         standard: wcag-2.1
         level: AA
+        framework: en-301-549-v3.2.1
         entity: Example Org
         scope: { en: the site example.com and its booking application }
         feedback:
@@ -99,3 +105,5 @@ phil_accessibility_statement:
 | `StatementRegenerator` (public) | With `audit`. |
 | `RegenerateCommand` | With `audit`, when `symfony/console` is installed. |
 | `StatementPublisher` (public), `StatementAdminController` | With `admin`. |
+| `StatementReviewer` (public) | With the `doctrine` source. |
+| `ReviewCommand` | With the `doctrine` source, when `symfony/console` is installed. |

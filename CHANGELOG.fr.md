@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc3d4b1f34404d4df053be4c2862fe8c4c4a35a0a891e93dba51a5ad75d3e89d -->
+<!-- phil-dev source-sha256=30474469c4f81d0f588f8d52efde6011746138f5c960f4daf133a5a8a2027fba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,47 @@ Tous les changements notables de `phil/accessibility-statement-bundle` sont cons
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.2.0-alpha - 2026-12-11
+
+### Sécurité
+
+- Exige Symfony UX 3.9 (`symfony/ux-toolkit`, `symfony/ux-twig-component`), pour son durcissement des requêtes
+  auxquelles les composants répondent ; les versions antérieures ne sont plus acceptées.
+
+### Ajouté
+
+- La formulation `sgqri-008`, pour les organismes publics du Québec : l'engagement que leur demande le standard
+  québécois sur l'accessibilité du Web, et SGQRI 008 3.0, qui exige WCAG 2.1 AA et certains critères de succès des
+  WCAG 2.2.
+- La page montre quand la version a été revue pour la dernière fois, d'après `reviewed_at`, à part de sa publication ;
+  une date que YAML lit comme un horodatage est lue comme le moment qu'elle est, comme pour `published_at`.
+- Chaque formulation sauf `wcag` renvoie à la norme qu'elle nomme (`hreflang` de sa page) ; `wcag` nomme la norme de
+  la déclaration, et y renvoie, quand la déclaration en a une. Les gabarits la reçoivent sous le nom `framework`. Le
+  lien suit la locale de la requête : la page française renvoie à la page française de CAN/ASC-EN 301 549
+  (`hreflang="fr"`).
+- `phil:accessibility-statement:review <version> [--at=…]` et `Application\StatementReviewer`, avec la source
+  `doctrine` : une version gardée dans la table reçoit la date de sa revue après sa publication, maintenant ou au moment
+  où la revue a été faite, gardée en UTC. Seul `reviewed_at` de son document est réécrit ; une revue antérieure à la
+  publication ou à la revue déjà notée, ou encore à venir, est refusée, tout comme une version que la table ne garde
+  pas (`StatementNotStored::notKept()`) ou une déclaration de la configuration (`ReviewRefused::readOnly()`), qui se
+  revoit en y écrivant `reviewed_at`. Un stockage propre à l'application accepte les revues en implémentant
+  `Domain\Contract\ReviewableStatements`.
+
+### Modifié
+
+- Les formulations `en-301-549` et `aca` nomment la norme par son édition et la cible WCAG qu'exige cette édition, puis
+  la cible que vise la déclaration, qui peut être plus forte : EN 301 549 V3.2.1, l'édition citée au Journal officiel
+  de l'UE, sauf si la déclaration nomme la V4.1.1 ; CAN/ASC-EN 301 549:2024, qui exige WCAG 2.1 AA. Une déclaration
+  `aca` visant WCAG 2.2 ne dit plus que la norme canadienne applique WCAG 2.2.
+- Une déclaration qui ne va pas avec la formulation — une cible plus faible que ce qu'exige la norme de la
+  formulation, ou une norme dont la formulation ne parle pas — fait échouer la construction du conteneur quand elle
+  vient de la configuration, et la page d'administration refuse de la publier (`PublicationRefused::inconsistent()`).
+  Une configuration `aca` ou `en-301-549` visant WCAG 2.0, ou le niveau A, échoue désormais : visez WCAG 2.1 AA ou
+  plus, ou choisissez `wcag`.
+- Le brouillon de la page d'administration laisse de côté la revue de la version qu'il copie : la version suivante
+  n'est pas encore revue.
+
+## 0.1.4-alpha - 2026-12-08
 
 ### Sécurité
 

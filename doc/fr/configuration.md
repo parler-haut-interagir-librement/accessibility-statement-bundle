@@ -1,13 +1,13 @@
-<!-- phil-dev source-sha256=78832585780d38e903374137223251a3560c9c31ca925993052ba72d57cb9cc8 -->
+<!-- phil-dev source-sha256=bac4727b7b31f35f09db4ce2dcd7b954077136e2128dc5e3e9e25af1d64e36bb -->
 # Configuration
 
 ```yaml
 phil_accessibility_statement:
     source: config              # or doctrine
     connection: default         # the DBAL connection of the doctrine source
-    clock: clock                # the PSR-20 clock that dates a regenerated version
+    clock: clock                # the PSR-20 clock that dates a regenerated version and a review
     default_locale: en          # the language a text falls back to
-    wording: wcag               # or en-301-549, aca
+    wording: wcag               # or en-301-549, aca, sgqri-008
     layout: '@PhilAccessibilityStatement/layout.html.twig'
     cache_max_age: 3600         # seconds; 0 makes caches ask each time
     feedback_route: ~           # such as phil_contact_form
@@ -30,7 +30,7 @@ phil_accessibility_statement:
 |---|---|
 | `source` | `config` : la déclaration ci-dessous est la seule version, en lecture seule. `doctrine` : les versions sont gardées dans la table `phil_accessibility_statement` ([Doctrine](doctrine.md)) ; la déclaration ci-dessous est une version tant que la table n'en contient aucune de ce numéro. |
 | `connection` | La connexion DBAL de la table. |
-| `clock` | L'identifiant du service d'horloge qui date une version régénérée. |
+| `clock` | L'identifiant du service d'horloge qui date une version régénérée et une revue. |
 | `default_locale` | La langue dont la page montre le texte quand un texte n'existe pas dans la langue de la requête. |
 | `wording` | Le libellé de la page ([La page](page.md#le-libellé)). |
 | `layout` | La mise en page Twig que la page étend ; elle définit les blocs `title` et `content`. |
@@ -42,13 +42,17 @@ phil_accessibility_statement:
 | `statement` | La déclaration, avec les clés que lit `StatementReader` de `phil/accessibility-statement` (sa documentation les énumère, sous « Plain data »). Avec la source `config` et sans déclaration, aucune n'est encore publiée : la page répond 404 et le pied de page ne la lie pas. |
 | `audit` | Le dernier audit que lit la commande ([Console](console.md)) : un répertoire de rapports, ou un service `AuditSource`. |
 
-La déclaration est lue à la construction du conteneur. Une déclaration qui ne peut pas être publiée fait échouer la
-construction avec le motif, comme `phil_accessibility_statement.statement: A statement that lists no criterion not met
-claims full conformance.`
+La déclaration est lue à la construction du conteneur. Une déclaration qui ne peut pas être publiée, ou qui ne va pas
+avec la norme du libellé ([La page](page.md#le-libellé)), fait échouer la construction avec le motif :
+
+```text
+phil_accessibility_statement.statement: A statement that lists no criterion not met claims full conformance.
+phil_accessibility_statement.statement: CAN/ASC-EN 301 549:2024 requires WCAG 2.1 AA or more; the statement claims WCAG 2.0 AA.
+```
 
 YAML lit une date sans guillemets comme `2026-11-08` comme un horodatage. Le bundle réécrit alors `published_at`,
-`evaluation.evaluated_at` et le `fix_by` de chaque non-conformité comme le moment qu'ils représentent, à minuit UTC.
-Mettez-les entre guillemets pour garder la date telle qu'elle est écrite.
+`reviewed_at`, `evaluation.evaluated_at` et le `fix_by` de chaque non-conformité comme le moment qu'ils représentent, à
+minuit UTC. Mettez-les entre guillemets pour garder la date telle qu'elle est écrite.
 
 Le conteneur lit `%name%` dans une chaîne de la configuration comme un paramètre. Un signe de pourcentage dans un texte
 s'écrit donc `%%`, comme dans `Captions cover 80%% of the videos.`
@@ -62,8 +66,10 @@ phil_accessibility_statement:
     statement:
         version: 3
         published_at: '2026-11-08'
+        reviewed_at: '2026-11-20'
         standard: wcag-2.1
         level: AA
+        framework: en-301-549-v3.2.1
         entity: Example Org
         scope: { en: the site example.com and its booking application }
         feedback:
@@ -100,3 +106,5 @@ phil_accessibility_statement:
 | `StatementRegenerator` (public) | Avec `audit`. |
 | `RegenerateCommand` | Avec `audit`, quand `symfony/console` est installé. |
 | `StatementPublisher` (public), `StatementAdminController` | Avec `admin`. |
+| `StatementReviewer` (public) | Avec la source `doctrine`. |
+| `ReviewCommand` | Avec la source `doctrine`, quand `symfony/console` est installé. |

@@ -16,10 +16,13 @@ use Phil\AccessibilityStatement\StatementGenerator;
 use Phil\AccessibilityStatement\StatementReader;
 use Phil\AccessibilityStatementBundle\Application\StatementPublisher;
 use Phil\AccessibilityStatementBundle\Application\StatementRegenerator;
+use Phil\AccessibilityStatementBundle\Application\StatementReviewer;
 use Phil\AccessibilityStatementBundle\Domain\Contract\StatementRepository;
+use Phil\AccessibilityStatementBundle\Domain\Wording;
 use Phil\AccessibilityStatementBundle\Infrastructure\Audit\ReportDirectory;
 use Phil\AccessibilityStatementBundle\Infrastructure\Config\ConfiguredStatements;
 use Phil\AccessibilityStatementBundle\Infrastructure\Console\RegenerateCommand;
+use Phil\AccessibilityStatementBundle\Infrastructure\Console\ReviewCommand;
 use Phil\AccessibilityStatementBundle\Infrastructure\Doctrine\DbalStatements;
 use Phil\AccessibilityStatementBundle\Infrastructure\Doctrine\StatementSchemaListener;
 use Phil\AccessibilityStatementBundle\Infrastructure\Http\StatementAdminController;
@@ -71,7 +74,7 @@ final class StatementServices
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
-        $statement = null === $config['statement'] ? null : self::statement($config['statement']);
+        $statement = null === $config['statement'] ? null : self::statement($config['statement'], Wording::from($config['wording']));
 
         if ('doctrine' === $config['source']) {
             if (!class_exists(Connection::class)) {
@@ -123,6 +126,30 @@ final class StatementServices
 
         self::audit($container, $config);
         self::admin($container, $config);
+        self::review($container, $config);
+    }
+
+    /**
+     * The review of a version after its publication, for the versions the `doctrine` source keeps: the statement of
+     * the configuration is reviewed by writing `reviewed_at` there.
+     *
+     * @param Config $config
+     */
+    private static function review(ContainerBuilder $container, array $config): void
+    {
+        if ('doctrine' !== $config['source']) {
+            return;
+        }
+
+        $container->register(StatementReviewer::class, StatementReviewer::class)
+            ->setArguments([new Reference(StatementRepository::class), new Reference($config['clock'])])
+            ->setPublic(true);
+
+        if (class_exists(Command::class)) {
+            $container->register(ReviewCommand::class, ReviewCommand::class)
+                ->setArguments([new Reference(StatementReviewer::class)])
+                ->addTag('console.command');
+        }
     }
 
     /**
@@ -145,6 +172,7 @@ final class StatementServices
                 new Reference(StatementRepository::class),
                 new Reference($config['clock']),
                 new Reference(StatementRegenerator::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                Wording::from($config['wording']),
             ])
             ->setPublic(true);
         $container->register(StatementAdminController::class, StatementAdminController::class)
@@ -163,17 +191,19 @@ final class StatementServices
     }
 
     /**
-     * The statement of the configuration, checked. A moment YAML read as a timestamp — a date left unquoted — is
-     * written back as the moment it is.
+     * The statement of the configuration, checked, also against the standard the wording names. A moment YAML read as
+     * a timestamp — a date left unquoted — is written back as the moment it is.
      *
      * @param array<array-key, mixed> $statement
      *
      * @return array<array-key, mixed>
      */
-    public static function statement(array $statement): array
+    public static function statement(array $statement, Wording $wording = Wording::Wcag): array
     {
-        if (\is_int($statement['published_at'] ?? null)) {
-            $statement['published_at'] = self::moment($statement['published_at']);
+        foreach (['published_at', 'reviewed_at'] as $key) {
+            if (\is_int($statement[$key] ?? null)) {
+                $statement[$key] = self::moment($statement[$key]);
+            }
         }
 
         if (\is_array($statement['evaluation'] ?? null) && \is_int($statement['evaluation']['evaluated_at'] ?? null)) {
@@ -191,9 +221,13 @@ final class StatementServices
         }
 
         try {
-            StatementReader::fromArray($statement);
+            $refusal = $wording->refusal(StatementReader::fromArray($statement)->target);
         } catch (InvalidStatement $invalidStatement) {
             throw new InvalidConfigurationException('phil_accessibility_statement.statement: '.$invalidStatement->getMessage(), $invalidStatement->getCode(), previous: $invalidStatement);
+        }
+
+        if (null !== $refusal) {
+            throw new InvalidConfigurationException('phil_accessibility_statement.statement: '.$refusal);
         }
 
         return $statement;
