@@ -1,5 +1,7 @@
-<!-- phil-dev source-sha256=48b05980e12a741f5ad86ca6d0ce6af4f4b0d96693da6f3df25fa89a1d79ba13 -->
+<!-- phil-dev source-sha256=394a4c0a294535527f4496a2a2d5646c54413ca08f80baa36aba9acff8216d26 -->
 # phil/accessibility-statement-bundle
+
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/accessibility-statement-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/accessibility-statement-bundle)
 
 **La déclaration d'accessibilité d'un site Symfony : une page en anglais et en français, ses versions, et une commande
 qui la garde fidèle au dernier audit.**
@@ -79,7 +81,7 @@ phil_accessibility_statement:
 ```
 
 ```sh
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit   # and badge, table, button
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle   # and badge, table, button
 ```
 
 ```twig
@@ -93,7 +95,7 @@ bin/console phil:accessibility-statement:generate --format=json   # the next ver
 
 ## Prérequis
 
-PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent avec FrameworkBundle, TwigBundle et `symfony/ux-twig-component`,
+PHP 8.5 ou plus récent, Symfony 8.2.2 ou plus récent avec FrameworkBundle, TwigBundle et `symfony/ux-twig-component`,
 `phil/accessibility-statement` et `phil/accessibility-check`, et les recettes du kit. Ajoutez `symfony/translation` pour
 les langues, `doctrine/orm` pour la table, `symfony/console` pour la commande, Symfony Security et
 `symfony/security-csrf` pour la page d'administration.

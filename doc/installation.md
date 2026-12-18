@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- PHP 8.5 or later and Symfony 8.2 or later, with FrameworkBundle and TwigBundle.
+- PHP 8.5 or later and Symfony 8.2.2 or later, with FrameworkBundle and TwigBundle.
 - `symfony/translation`, for the page in English and French.
 - `doctrine/orm` and DoctrineBundle, for the `doctrine` source.
 - `symfony/ux-twig-component`, and the recipes of the PHIL UX kit the templates draw, installed by the Symfony UX
@@ -57,10 +57,10 @@ phil_accessibility_statement:
 Install the recipes of the kit the page draws:
 
 ```sh
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 A site on Tailwind installs the same recipes from the Shadcn kit of the Toolkit instead, with `label` and `separator`

@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=fc71c4f886e4872307e8a6ee1575b05f09decd8464867730e859463954c214af -->
+<!-- phil-dev source-sha256=3fd5d4922e236eac535b4b31b253f17216a3b865019dbc6a05cc727d5049e76a -->
 # Installation
 
 ## Prérequis
 
-- PHP 8.5 ou plus récent et Symfony 8.2 ou plus récent, avec FrameworkBundle et TwigBundle.
+- PHP 8.5 ou plus récent et Symfony 8.2.2 ou plus récent, avec FrameworkBundle et TwigBundle.
 - `symfony/translation`, pour la page en anglais et en français.
 - `doctrine/orm` et DoctrineBundle, pour la source `doctrine`.
 - `symfony/ux-twig-component`, et les recettes du kit PHIL UX que dessinent les gabarits, installées par le Symfony UX
@@ -58,10 +58,10 @@ phil_accessibility_statement:
 Installez les recettes du kit que la page dessine :
 
 ```sh
-php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit
-php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit
+php bin/console ux:install card --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 ```
 
 Un site sous Tailwind installe plutôt les mêmes recettes depuis le kit Shadcn du Toolkit, avec `label` et `separator`
