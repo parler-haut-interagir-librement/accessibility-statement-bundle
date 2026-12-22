@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57e22e8b172c478eb0caf69322718b215595e55a98c6847883cd466833743e9e -->
+<!-- phil-dev source-sha256=827c75c6a5da15093f8d6347107c0151a7d61555638a64a32321b4889caee7f7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/accessibility-statement-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## 0.3.0-alpha - 2026-12-22
+
+### Modifié
+
+- L'administration suit la nouvelle `Alert` de `phil/ux-kit-bundle` : un refus est en `danger`, et ni lui ni l'avis
+  d'une publication, rendus avec la page, ne prennent de rôle dynamique.
+
+### Retiré
+
+- Le kit Shadcn du Symfony UX Toolkit n'est plus pris en charge : les gabarits sont dessinés par `phil/ux-kit-bundle`
+  seul, et les dépendances de développement perdent `symfony/ux-toolkit` et `twig/html-extra`.
+
+### Sécurité
+
+- Exige `twig/twig` 3.32.1 : la version de sécurité de Twig du 2026-12-21 corrige les avis sur les versions antérieures,
+  qui ne sont plus acceptées. Les avis corrigés : `CVE-2026-156287` (élevé), `CVE-2026-156288`, `CVE-2026-156285` et
+  `CVE-2026-156286`.
 
 ## 0.2.2-alpha - 2026-12-18
 

@@ -6,6 +6,24 @@ All notable changes to `phil/accessibility-statement-bundle` will be documented 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## 0.3.0-alpha - 2026-12-22
+
+### Changed
+
+- The administration follows the new `Alert` of `phil/ux-kit-bundle`: a refusal is in `danger`, and neither it nor the
+  notice of a publication, both rendered with the page, takes a live role.
+
+### Removed
+
+- The Shadcn kit of the Symfony UX Toolkit is no longer supported: the templates are drawn by `phil/ux-kit-bundle`
+  alone, and the development requirements drop `symfony/ux-toolkit` and `twig/html-extra`.
+
+### Security
+
+- Requires `twig/twig` 3.32.1: the security release of Twig of 2026-12-21 fixes the advisories on the earlier versions,
+  which are no longer accepted. The advisories fixed: `CVE-2026-156287` (high), `CVE-2026-156288`, `CVE-2026-156285` and
+  `CVE-2026-156286`.
+
 ## 0.2.2-alpha - 2026-12-18
 
 ### Changed

@@ -24,17 +24,17 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 /**
- * The public page and the administration page drawn by each kit an application may install: the PHIL UX kit, in a
- * subdirectory of the components or at their root, and the Shadcn kit of the Symfony UX Toolkit. Each page keeps the
- * same structure whichever kit draws it — headings, list items, header cells, the label of the field — and no prop of
- * one kit leaks into the markup of the other as an attribute. No template writes a word of its own.
+ * The public page and the administration page drawn by the PHIL UX kit wherever an application installs it, in a
+ * subdirectory of the components or at their root. Each page keeps the same structure — headings, list items, header
+ * cells, the label of the field — and no prop of a recipe leaks into the markup as an attribute. No template writes a
+ * word of its own.
  */
 #[CoversClass(StatementController::class)]
 #[CoversClass(StatementAdminController::class)]
 #[CoversClass(KitComponents::class)]
 final class KitRenderingTest extends WebTestCase
 {
-    /** Props of one kit that are not attributes of HTML, and would be written as such by the other. */
+    /** Props of the recipes that are not attributes of HTML, and must never be written as such. */
     private const array LEAKED_PROPS = ['as', 'level', 'invalid', 'size', 'variant', 'orientation'];
 
     private static string $kit = 'ux-kit-bundle';
@@ -48,7 +48,6 @@ final class KitRenderingTest extends WebTestCase
     {
         yield 'PHIL UX in a subdirectory' => ['ux-kit-bundle', 'ui'];
         yield 'PHIL UX' => ['ux-kit-bundle', ''];
-        yield 'Shadcn' => [TestKernel::SHADCN, ''];
     }
 
     /**
@@ -61,7 +60,7 @@ final class KitRenderingTest extends WebTestCase
     }
 
     #[DataProvider('kits')]
-    public function testThePublicPageKeepsItsStructureWithEachKit(string $kit, string $subdirectory): void
+    public function testThePublicPageKeepsItsStructureWhereverTheKitIs(string $kit, string $subdirectory): void
     {
         $client = $this->client($kit, $subdirectory);
         $page = $client->request('GET', '/accessibility');
@@ -78,7 +77,7 @@ final class KitRenderingTest extends WebTestCase
     }
 
     #[DataProvider('kits')]
-    public function testTheAdministrationPageKeepsItsStructureWithEachKit(string $kit, string $subdirectory): void
+    public function testTheAdministrationPageKeepsItsStructureWhereverTheKitIs(string $kit, string $subdirectory): void
     {
         $client = $this->client($kit, $subdirectory);
         $page = $client->request('GET', '/admin/accessibility-statement', server: ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => 'admin']);
@@ -95,7 +94,9 @@ final class KitRenderingTest extends WebTestCase
         $refused = $client->request('POST', '/admin/accessibility-statement/publish', ['statement' => '{', '_token' => $token], server: ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => 'admin']);
 
         self::assertSame(422, $client->getResponse()->getStatusCode());
-        self::assertSame('alert', $refused->filter('[data-slot="alert"]')->attr('role'));
+        // The refusal is rendered with the page: the danger colour, no live role.
+        self::assertNull($refused->filter('[data-slot="alert"]')->attr('role'));
+        self::assertSame('isDanger', $refused->filter('[data-slot="alert"]')->attr('class'));
         self::assertStringStartsWith('The version is not published', trim($refused->filter('[data-slot="alert"]')->text()));
         self::assertSame('true', $refused->filter('[data-slot="field"]')->attr('data-invalid'));
         self::assertStringContainsString('isDanger', (string) $refused->filter('[data-slot="field"]')->attr('class'));
@@ -105,7 +106,7 @@ final class KitRenderingTest extends WebTestCase
         $client->request('POST', '/admin/accessibility-statement/publish', ['statement' => (string) json_encode(['version' => 3, 'published_at' => '2026-11-03']), '_token' => $token], server: ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => 'admin']);
         $published = $client->request('GET', '/admin/accessibility-statement?published=3', server: ['PHP_AUTH_USER' => 'admin', 'PHP_AUTH_PW' => 'admin']);
 
-        self::assertSame(['alert'], $published->filter('[data-slot="alert"]')->each(static fn (Crawler $alert): ?string => $alert->attr('role')));
+        self::assertSame([null], $published->filter('[data-slot="alert"]')->each(static fn (Crawler $alert): ?string => $alert->attr('role')));
         self::assertSame('Version 3 is published.', trim($published->filter('[data-slot="alert"]')->text()));
     }
 
@@ -129,10 +130,6 @@ final class KitRenderingTest extends WebTestCase
 
     private function client(string $kit, string $subdirectory): KernelBrowser
     {
-        if (TestKernel::SHADCN === $kit && null === TestKernel::shadcnKit()) {
-            self::markTestSkipped('The Symfony UX Toolkit is not installed.');
-        }
-
         self::$kit = $kit;
         self::$subdirectory = $subdirectory;
         $client = self::createClient();
